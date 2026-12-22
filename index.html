@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sign-mitra</title>
+    <style>
+     body{
+        font-family:Arial;
+        text-align:center;
+        background:#eef6ff;
+    }
+    h1{
+        color:#2563eb;
+    }
+    button{
+        background:#2563eb;
+        color:white;
+        padding:10px 20px;
+        border:none;
+        border-radius:20px;
+    }
+    video{transform:scaleX(-1);}
+    </style>
+</head>
+<body>
+ <h1>sign-mitra</h1>   
+ <p>Learn sign language easily</p>
+ <button>Start Learning</button>
+ <h2>Today's Sign</h2>
+ <p>Hello</p>
+ <button>Next Sign</button>
+ <br><br>
+ <video id="camera" muted autoplay playsinline width="400" height="300" style="background:black"></video>
+ <canvas id="output" width="400" height="300" style="background:black;transform:scaleX(-1)"></canvas>
+ <br>
+ <h2 id="result">Letter: -</h2>
+ <button onclick="startCamera()">Start camera</button>
+ <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+ <script>
+    async function startCamera(){
+        const video=document.getElementById("camera");
+        const stream=await navigator.mediaDevices.getUserMedia({video:true});
+        video.srcObject=stream;
+        video.play();
+        const canvas = document.getElementById("output");
+        const ctx = canvas.getContext("2d");
+        const hands = new Hands({locateFile: (file) => "https://cdn.jsdelivr.net/npm/@mediapipe/hands/" + file});
+        hands.setOptions({maxNumHands: 2,modelComplexity:0});
+        let lastSpoken = "";
+        let candidate = "";
+        let candidateCount = 0;
+
+        setInterval(() => {
+          const text = document.getElementById("result").innerText
+           .replace("Sign: ", "")
+           .replace("Letter: ", "")
+           .trim();
+
+          if (!text) return;
+
+          if (text === candidate) {
+              candidateCount++;
+          } else {
+              candidate = text;
+              candidateCount = 1;
+  }
+
+          if (candidateCount >= 2 && text !== lastSpoken) {
+             lastSpoken = text;
+             speechSynthesis.cancel();
+             const voice = new SpeechSynthesisUtterance(text);
+             voice.lang = "en-US";
+             voice.rate = 0.9;
+             speechSynthesis.speak(voice);
+  }
+}, 500);
+        let lastWristY = null, yesDirection = 0, yesMoves = 0, yesUntil = 0;
+        let noReadyAt = 0, noUntil = 0;
+        let lastWristX = null, helloDirection = 0, helloMoves = 0, helloUntil = 0;
+        hands.onResults((results) => {
+          ctx.drawImage(results.image, 0, 0, 400, 300);
+          if (results.multiHandLandmarks.length == 2) {
+            const h1 = results.multiHandLandmarks[0];
+            const h2 = results.multiHandLandmarks[1];
+            const count = h => [8,12,16,20].filter((t,i) => h[t].y < h[[6,10,14,18][i]].y).length;
+            const o1 = count(h1);
+            const o2 = count(h2);
+            if ((o1 >= 4 && o2 == 0) || (o2 >= 4 && o1 == 0)) {
+               document.getElementById("result").innerText = "Help";
+               return;
+  }
+}
+          for (let landmarks of results.multiHandLandmarks) {
+           drawConnectors(ctx, landmarks, HAND_CONNECTIONS, {color: "lime", lineWidth: 3});
+           drawLandmarks(ctx, landmarks, {color: "red", lineWidth: 2});
+           let open = 0;
+           const up = (t, p) => landmarks[t].y < landmarks[p].y;
+           const iUp = up(8, 6), mUp = up(12, 10), rUp = up(16, 14), pUp = up(20, 18);
+           const thumbOut = Math.abs(landmarks[4].x - landmarks[5].x) > 0.08;
+           const dist = (a, b) => Math.hypot(landmarks[a].x - landmarks[b].x, landmarks[a].y - landmarks[b].y);
+           const between = (x, a, b) => x > Math.min(a, b) && x < Math.max(a, b);
+           if (landmarks[8].y < landmarks[6].y) open++;
+           if (landmarks[12].y < landmarks[10].y) open++;
+           if (landmarks[16].y < landmarks[14].y) open++;
+           if (landmarks[20].y < landmarks[18].y) open++;
+if (Math.hypot(landmarks[4].x - landmarks[8].x, landmarks[4].y - landmarks[8].y) < 0.08 && landmarks[8].y < 0.6) {
+  document.getElementById("result").innerText = "Sign: Food";
+}
+
+ else if (open >= 3 && landmarks[20].y>landmarks[18].y+0.1) {
+ document.getElementById("result").innerText = "Sign: Water";}
+ else if (open == 4 && Math.hypot(landmarks[4].x - landmarks[5].x, landmarks[4].y - landmarks[5].y) > 0.10) {
+  document.getElementById("result").innerText = "Stop";
+ }
+ else if (open == 4) {
+  const wristX = landmarks[0].x;
+  if (lastWristX === null) lastWristX = wristX;
+  const diffX = wristX - lastWristX;
+  if (Math.abs(diffX) > 0.04) {
+    const dirX = Math.sign(diffX);
+    if (helloDirection !== 0 && dirX !== helloDirection) helloMoves++;
+    helloDirection = dirX;
+    lastWristX = wristX;
+    if (helloMoves >= 2) {
+      helloUntil = Date.now() + 2000;
+      helloMoves = 0;
+  }
+}
+document.getElementById("result").innerText =
+  Date.now() < helloUntil ? "Sign: Hello" : "Letter: B";
+
+} 
+else if (
+  landmarks[8].y < landmarks[6].y &&
+  landmarks[20].y < landmarks[18].y &&
+  landmarks[12].y > landmarks[10].y &&
+  landmarks[16].y > landmarks[14].y &&
+  Math.abs(landmarks[4].x - landmarks[5].x) > 0.08
+) {
+  document.getElementById("result").innerText = "Sign: I Love You";
+}
+else if (dist(4, 8) < 0.07 && dist(4, 12) < 0.11 && !pUp) {
+  document.getElementById("result").innerText = "Letter: O";
+}
+else if (
+  landmarks[8].y < landmarks[5].y && landmarks[8].y > landmarks[6].y &&
+  landmarks[12].y < landmarks[9].y && landmarks[12].y > landmarks[10].y &&
+  dist(4, 8) > 0.07 && dist(4, 8) < 0.22
+) {
+  document.getElementById("result").innerText = "Letter: C";
+}
+else if (!mUp && !rUp && !pUp && dist(8, 5) > 0.08 &&
+  Math.abs(landmarks[8].x - landmarks[5].x) > Math.abs(landmarks[8].y - landmarks[5].y)) {
+  document.getElementById("result").innerText = "Letter: G";
+}
+else if (!rUp && !pUp && dist(8, 5) > 0.08 && dist(12, 9) > 0.08 &&
+  Math.abs(landmarks[8].x - landmarks[5].x) > Math.abs(landmarks[8].y - landmarks[5].y) &&
+  Math.abs(landmarks[12].x - landmarks[9].x) > Math.abs(landmarks[12].y - landmarks[9].y)) {
+  document.getElementById("result").innerText = "Letter: H";
+}
+else if (!mUp && !rUp && !pUp && landmarks[8].y > landmarks[5].y + 0.08) {
+  document.getElementById("result").innerText = "Letter: Q";
+}
+else if (!rUp && !pUp && landmarks[8].y > landmarks[5].y + 0.06 &&
+  landmarks[12].y > landmarks[9].y + 0.06) {
+  document.getElementById("result").innerText = "Letter: P";
+}
+else if (iUp && mUp && !rUp && !pUp &&
+  (landmarks[8].x - landmarks[12].x) * (landmarks[5].x - landmarks[9].x) < 0) {
+  document.getElementById("result").innerText = "Letter: R";
+}
+else if (iUp && mUp && !rUp && !pUp && thumbOut && dist(4, 10) < 0.13) {
+  document.getElementById("result").innerText = "Letter: K";
+}
+else if (iUp && mUp && !rUp && !pUp &&
+  Math.abs(landmarks[8].x - landmarks[12].x) < 0.04) {
+  document.getElementById("result").innerText = "Letter: U";
+}
+else if (!iUp && !mUp && !rUp && !pUp &&
+  landmarks[8].y < landmarks[5].y && dist(8, 5) > 0.05) {
+  document.getElementById("result").innerText = "Letter: X";
+}
+else if (iUp && !mUp && !rUp && !pUp) {
+  const tx = landmarks[8].x;
+  if (window.zx == null) window.zx = tx;
+  const dx = tx - window.zx;
+  if (Math.abs(dx) > 0.05) {
+    const dir = Math.sign(dx);
+    if (window.zd && dir !== window.zd) window.zm = (window.zm || 0) + 1;
+    window.zd = dir; window.zx = tx;
+    if (window.zm >= 2) { window.zUntil = Date.now() + 2000; window.zm = 0; }
+  }
+  document.getElementById("result").innerText =
+    Date.now() < (window.zUntil || 0) ? "Letter: Z" : thumbOut ? "Letter: L" : "Letter: D";
+}
+else if (pUp && !iUp && !mUp && !rUp) {
+  const py = landmarks[20].y;
+  if (window.jy == null) window.jy = py;
+  if (py - window.jy > 0.06) window.jUntil = Date.now() + 2000;
+  if (Math.abs(py - window.jy) > 0.06) window.jy = py;
+  document.getElementById("result").innerText =
+    Date.now() < (window.jUntil || 0) ? "Letter: J" : thumbOut ? "Letter: Y" : "Letter: I";
+}
+
+else if (pUp && !iUp && !mUp && !rUp) {
+  const py = landmarks[20].y;
+  if (window.jy == null) window.jy = py;
+  if (!thumbOut && py - window.jy > 0.06) window.jUntil = Date.now() + 2000;
+  if (Math.abs(py - window.jy) > 0.06) window.jy = py;
+
+  const wx = landmarks[20].x;
+  if (!window.eTime || Date.now() - window.eTime > 1000) {
+    window.eTime = Date.now();
+    window.eMin = wx; window.eMax = wx;
+  }
+  window.eMin = Math.min(window.eMin, wx);
+  window.eMax = Math.max(window.eMax, wx);
+  if (window.eMax - window.eMin > 0.06) {
+    window.eUntil = Date.now() + 3000;
+    window.eMin = wx; window.eMax = wx;
+  }
+
+  document.getElementById("result").innerText =
+    Date.now() < (window.eUntil || 0) ? "🚨 EMERGENCY" :
+    thumbOut ? "Letter: Y" :
+    Date.now() < (window.jUntil || 0) ? "Letter: J" : "Letter: I";
+}
+else if (iUp && mUp && rUp && !pUp) {
+  document.getElementById("result").innerText = "Letter: W";
+}
+else if (open == 0) {
+  const wy = landmarks[0].y;
+  if (window.ly == null) window.ly = wy;
+  const dy = wy - window.ly;
+  if (Math.abs(dy) > 0.03) {
+    const dir = Math.sign(dy);
+    if (window.yd && dir !== window.yd) window.ym = (window.ym || 0) + 1;
+    window.yd = dir; window.ly = wy;
+    if (window.ym >= 2) { yesUntil = Date.now() + 2000; window.ym = 0; }
+  }
+  if (noReadyAt && Date.now() - noReadyAt < 1500) {
+    noUntil = Date.now() + 2000; noReadyAt = 0;
+  }
+  let letter = "Letter: A";
+  if (landmarks[4].y < landmarks[5].y - 0.08) letter = "Sign: Good";
+  else if (between(landmarks[4].x, landmarks[5].x, landmarks[9].x) &&
+    landmarks[4].y < landmarks[9].y) letter = "Letter: T";
+  else if (between(landmarks[4].x, landmarks[13].x, landmarks[17].x)) letter = "Letter: M";
+  else if (between(landmarks[4].x, landmarks[9].x, landmarks[13].x)) letter = "Letter: N";
+  else if (dist(4, 20) < 0.13) letter = "Letter: E";
+  else if (between(landmarks[4].x, landmarks[5].x, landmarks[13].x)) letter = "Letter: S";
+  document.getElementById("result").innerText =
+    Date.now() < noUntil ? "Sign: No" :
+    Date.now() < yesUntil ? "Sign: Yes" : letter;
+}
+else if (open == 2) {
+  noReadyAt = Date.now();
+  document.getElementById("result").innerText = "Letter: V";
+}
+ else if (open == 0) {
+     const wristY = landmarks[0].y;
+     if (lastWristY === null) lastWristY = wristY;
+     const diff = wristY - lastWristY;
+     if (Math.abs(diff) > 0.04) {
+         const dir = Math.sign(diff);
+         if (yesDirection !== 0 && dir !== yesDirection) yesMoves++;
+         yesDirection = dir;
+         lastWristY = wristY;
+         if (yesMoves >= 2) {
+              yesUntil = Date.now() + 2000;
+              yesMoves = 0;
+  }
+}
+  if (Date.now() - noReadyAt < 1500 && noReadyAt !== 0) {
+  noUntil = Date.now() + 2000;
+  noReadyAt = 0;
+}
+document.getElementById("result").innerText =
+  Date.now() < noUntil ? "Sign: No" :
+  Date.now() < yesUntil ? "Sign: Yes" : "Letter: A";
+}
+}
+});
+   async function detect() {
+     await hands.send({image: video});
+     requestAnimationFrame(detect);
+}
+detect();
+
+    }  
+    
+ </script>
+</body>
+</html>
