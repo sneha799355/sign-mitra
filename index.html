@@ -4,23 +4,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>sign-mitra</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#8b5cf6">
+    <link rel="icon" href="icon.svg">
     <style>
-     body{
-        font-family:Arial;
-        text-align:center;
-        background:#eef6ff;
+     * { box-sizing: border-box; font-family: Arial, sans-serif; }
+     body {
+       margin: 0; min-height: 100vh; text-align: center;
+       background: linear-gradient(135deg, #ede9fe, #fce7f3, #dbeafe);
+       color: #312e81; padding: 24px 16px;
+     }
+     h1 { font-size: 42px; margin: 10px 0 6px; color: #6d28d9; }
+     h2 { font-size: 28px; margin: 18px 0 8px; }
+     p { font-size: 18px; color: #4c1d95; }
+     video, canvas {
+      width: min(92vw, 560px); border-radius: 24px;
+      border: 6px solid white; background: #111827;
+      box-shadow: 0 16px 35px rgba(109,40,217,.25);
     }
-    h1{
-        color:#2563eb;
+    button {
+      border: 0; cursor: pointer; margin: 10px 6px;
+      padding: 14px 26px; border-radius: 999px;
+      font-size: 18px; font-weight: bold; color: white;
+      background: linear-gradient(90deg, #8b5cf6, #ec4899);
+      box-shadow: 0 8px 20px rgba(236,72,153,.35);
     }
-    button{
-        background:#2563eb;
-        color:white;
-        padding:10px 20px;
-        border:none;
-        border-radius:20px;
+    button:hover { transform: translateY(-2px); }
+    .card, .box, .container {
+      max-width: 680px; margin: 18px auto; padding: 22px;
+      background: rgba(255,255,255,.82); border-radius: 28px;
+      box-shadow: 0 14px 35px rgba(76,29,149,.16);
     }
-    video{transform:scaleX(-1);}
+    video, canvas {
+      display: block;
+      margin: 22px auto;
+    }
+    h1 {
+      text-transform: capitalize;
+      letter-spacing: 1px;
+    }
     </style>
 </head>
 <body>
@@ -292,5 +314,10 @@ detect();
     }  
     
  </script>
+ <script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js");
+}
+</script>
 </body>
 </html>

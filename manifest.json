@@ -1,0 +1,16 @@
+{
+  "name": "Sign Mitra",
+  "short_name": "Sign Mitra",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ede9fe",
+  "theme_color": "#8b5cf6",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
