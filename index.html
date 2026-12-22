@@ -7,6 +7,7 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#8b5cf6">
     <link rel="icon" href="icon.svg">
+    
     <style>
      * { box-sizing: border-box; font-family: Arial, sans-serif; }
      body {
@@ -21,6 +22,7 @@
       width: min(92vw, 560px); border-radius: 24px;
       border: 6px solid white; background: #111827;
       box-shadow: 0 16px 35px rgba(109,40,217,.25);
+      transform:scaleX(-1)
     }
     button {
       border: 0; cursor: pointer; margin: 10px 6px;
@@ -318,6 +320,117 @@ detect();
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
 }
+</script>
+<!-- Sentence Builder Start -->
+<div id="sentenceBox">
+  <h2>Make a Sentence</h2>
+  <div id="sentenceText">Select words...</div>
+
+  <div id="wordButtons">
+    <button onclick="addWord('I')">I</button>
+    <button onclick="addWord('You')">You</button>
+    <button onclick="addWord('want')">want</button>
+    <button onclick="addWord('need')">need</button>
+    <button onclick="addWord('water')">water</button>
+    <button onclick="addWord('food')">food</button>
+    <button onclick="addWord('help')">help</button>
+    <button onclick="addWord('go')">go</button>
+    <button onclick="addWord('home')">home</button>
+    <button onclick="addWord('school')">school</button>
+    <button onclick="addWord('please')">please</button>
+    <button onclick="addWord('thank you')">thank you</button>
+  </div>
+
+  <div id="sentenceActions">
+    <button onclick="speakSentence()">🔊 Speak</button>
+    <button onclick="removeLastWord()">⌫ Remove</button>
+    <button onclick="clearSentence()">Clear</button>
+  </div>
+</div>
+
+<style>
+#sentenceBox {
+  background: white;
+  padding: 20px;
+  margin: 20px;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  font-family: Arial, sans-serif;
+}
+#sentenceText {
+  min-height: 35px;
+  font-size: 24px;
+  font-weight: bold;
+  color: #6a1b9a;
+  border: 2px solid #ce93d8;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 15px;
+}
+#wordButtons button, #sentenceActions button {
+  padding: 10px 16px;
+  margin: 5px;
+  border: none;
+  border-radius: 20px;
+  background: #8e24aa;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+#sentenceActions button {
+  background: #4a148c;
+  margin-top: 15px;
+}
+</style>
+
+<script>
+let sentenceWords = [];
+
+function showSentence() {
+  document.getElementById("sentenceText").innerText =
+    sentenceWords.length ? sentenceWords.join(" ") : "Select words...";
+}
+function addWord(word) {
+  sentenceWords.push(word);
+  showSentence();
+}
+function removeLastWord() {
+  sentenceWords.pop();
+  showSentence();
+}
+function clearSentence() {
+  sentenceWords = [];
+  showSentence();
+}
+function speakSentence() {
+  if (!sentenceWords.length) return;
+  let speech = new SpeechSynthesisUtterance(sentenceWords.join(" "));
+  speech.lang = "en-US";
+  speechSynthesis.speak(speech);
+}
+</script>
+<!-- Sentence Builder End -->
+<script>
+const stopBtn = document.createElement("button");
+stopBtn.innerText = "Stop Camera";
+stopBtn.style.cssText = "background:#dc2626;color:white;padding:10px 18px;border:none;border-radius:8px;font-size:16px;cursor:pointer;margin-left:8px;";
+
+const enableBtn = [...document.querySelectorAll("button")].find(b =>
+  b.innerText.includes("Start camera") || b.innerText.includes("Disable")
+);
+if (enableBtn) enableBtn.after(stopBtn);
+
+stopBtn.onclick = () => {
+  const video = document.querySelector("video");
+  if (enableBtn && enableBtn.innerText.includes("Disable")) enableBtn.click();
+  if (video && video.srcObject) {
+    video.srcObject.getTracks().forEach(track => track.stop());
+    video.srcObject = null;
+  }
+  stopBtn.innerText = "Camera Stopped";
+  setTimeout(() => stopBtn.innerText = "Stop Camera", 1500);
+};
 </script>
 </body>
 </html>
